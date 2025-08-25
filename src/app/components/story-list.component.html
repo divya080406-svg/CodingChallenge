@@ -1,0 +1,98 @@
+<div class="story-list-container">
+  <div class="header">
+    <h1>Hacker News - Newest Stories</h1>
+    <button class="refresh-btn" (click)="refreshStories()" [disabled]="loading">
+      Refresh
+    </button>
+  </div>
+
+  <div class="search-controls">
+    <div class="search-box">
+      <input 
+        type="text" 
+        [formControl]="searchControl" 
+        placeholder="Search stories by title or author..."
+        class="search-input">
+    </div>
+  </div>
+
+  <div class="stats" *ngIf="!loading">
+    Showing {{ paginatedStories.length }} of {{ totalStories }} stories
+    <span *ngIf="searchControl.value">(filtered from {{ stories.length }} total)</span>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+    Loading stories...
+  </div>
+
+  <div class="error" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <div class="story-list" *ngIf="!loading && !error">
+    <div class="story-item" *ngFor="let story of paginatedStories; trackBy: trackByStoryId">
+      <div class="story-content">
+        <h3 class="story-title">
+          <a [href]="getStoryLink(story)" target="_blank" rel="noopener noreferrer">
+            {{ story.title }}
+          </a>
+          <span class="link-indicator" *ngIf="!hasExternalLink(story)">(HN Discussion)</span>
+        </h3>
+        
+        <div class="story-meta">
+          <span class="author">by {{ story.by }}</span>
+          <span class="separator">•</span>
+          <span class="date">{{ formatDate(story.time) }}</span>
+          <span class="separator">•</span>
+          <span class="score">{{ story.score }} points</span>
+          <span class="separator" *ngIf="story.descendants">•</span>
+          <span class="comments" *ngIf="story.descendants">{{ story.descendants }} comments</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="paginatedStories.length === 0 && !loading">
+      <p *ngIf="searchControl.value">No stories found matching "{{ searchControl.value }}"</p>
+      <p *ngIf="!searchControl.value">No stories available</p>
+    </div>
+  </div>
+
+  <div class="pagination" *ngIf="totalPages > 1 && !loading">
+    <button 
+      class="page-btn" 
+      (click)="onPageChange(1)" 
+      [disabled]="currentPage === 1">
+      First
+    </button>
+    
+    <button 
+      class="page-btn" 
+      (click)="onPageChange(currentPage - 1)" 
+      [disabled]="currentPage === 1">
+      Previous
+    </button>
+
+    <button 
+      *ngFor="let page of getPageNumbers()" 
+      class="page-btn"
+      [class.active]="page === currentPage"
+      (click)="onPageChange(page)">
+      {{ page }}
+    </button>
+
+    <button 
+      class="page-btn" 
+      (click)="onPageChange(currentPage + 1)" 
+      [disabled]="currentPage === totalPages">
+      Next
+    </button>
+    
+    <button 
+      class="page-btn" 
+      (click)="onPageChange(totalPages)" 
+      [disabled]="currentPage === totalPages">
+      Last
+    </button>
+  </div>
+</div>
